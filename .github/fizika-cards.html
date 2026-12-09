@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Физика: карточки и игра</title>
+<meta name="claude:search" content="Учебная страница по физике для школьников: карточки с формулами и игра «Верно или ошибка». Темы: импульс, трение, движение по окружности, тяготение, пружина, единицы измерения, кинематика. Похоже на приложение с флэшкартами.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ee;--surf:#fff;--tx:#1f2430;--mut:#6b7280;--ac:#2f6fed;--ok:#1f9d55;--bad:#d64545;--bd:#e3e0d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a21;--surf:#222733;--tx:#eceff4;--mut:#9aa3b2;--ac:#6c9bff;--ok:#43c47a;--bad:#ff7070;--bd:#343b4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171a21;--surf:#222733;--tx:#eceff4;--mut:#9aa3b2;--ac:#6c9bff;--ok:#43c47a;--bad:#ff7070;--bd:#343b4a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab,.chip,.btn{border:1px solid var(--bd);background:var(--surf);color:var(--tx);border-radius:12px;font:inherit;cursor:pointer}
+.tab{flex:1;padding:10px;font-weight:600}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:5px 11px;font-size:14px;border-radius:99px}
+.chip.on{background:var(--tx);color:var(--bg)}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:18px;padding:22px 18px;min-height:240px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer}
+.tag{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.q{font-size:19px;font-weight:600}
+.a{font-size:18px}
+.hint{color:var(--mut);font-size:13px;margin-top:14px}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:13px;font-weight:600;font-size:16px}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.ac{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn:disabled{opacity:.45}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:8px}
+.fb{margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--surf)}
+.fb.g{border-color:var(--ok)}.fb.r{border-color:var(--bad)}
+.big{font-size:44px;font-weight:700;text-align:center;margin:8px 0}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Физика: закрепляем темы</h1>
+<div class="tabs"><button class="tab on" id="t1">Карточки</button><button class="tab" id="t2">Игра: верно или ошибка</button></div>
+<div id="app"></div>
+</div>
+<script>
+const TOP=["Импульс","Трение","Окружность","Тяготение","Пружина","Единицы","Кинематика"];
+const C=[
+["Импульс","Импульс тела","p = m·v"],
+["Импульс","Импульс силы и изменение импульса","F·Δt = Δp = m·v₂ − m·v₁"],
+["Импульс","Закон сохранения импульса (тела слиплись)","m₁v₁ + m₂v₂ = (m₁ + m₂)·V"],
+["Импульс","Закон сохранения импульса (выстрел, прыжок с лодки)","0 = m₁v₁ + m₂v₂"],
+["Трение","Второй закон Ньютона","F = m·a"],
+["Трение","Сила трения скольжения","F_тр = μ·N"],
+["Трение","Опорная реакция на горизонтальной поверхности","N = m·g"],
+["Трение","Ускорение торможения под действием трения","a = μ·g"],
+["Трение","Опорная реакция, если сила F тянет под углом α вверх","N = m·g − F·sin α"],
+["Трение","Сила трения покоя на наклонной плоскости","F_тр = m·g·sin α"],
+["Окружность","Центростремительное ускорение","a = v²/R"],
+["Окружность","Равнодействующая при движении по окружности","F = m·v²/R"],
+["Окружность","Линейная скорость через период","v = 2πR/T"],
+["Окружность","Период и частота","T = 1/ν,  ν = N/t"],
+["Тяготение","Закон всемирного тяготения","F = G·m₁·m₂/r²"],
+["Тяготение","Сила тяжести","F = m·g"],
+["Пружина","Закон Гука","F = k·x"],
+["Пружина","Груз висит на пружине в покое","m·g = k·x"],
+["Единицы","Плотность","ρ = m/V"],
+["Кинематика","Скорость при равноускоренном движении","v = v₀ + a·t"],
+["Кинематика","Путь при равноускоренном движении","s = v₀·t + a·t²/2"],
+["Кинематика","Путь без времени","s = (v² − v₀²)/(2a)"],
+["Кинематика","Ускорение","a = (v − v₀)/t"],
+["Кинематика","Свободное падение: скорость и высота","v = g·t,  h = g·t²/2"],
+["Кинематика","Средняя скорость","v = s/t"]
+];
+const C_OLD=[
+["Импульс","Формула импульса тела и его единица","p = m·v, единица кг·м/с"],
+["Импульс","Импульс силы. Чему он равен?","F·Δt = Δp. Если сила меняется, это площадь под графиком F(t)"],
+["Импульс","Столкновение, шары слиплись. Закон сохранения","m₁v₁ + m₂v₂ = (m₁ + m₂)·V. При встречном движении у одной скорости знак минус"],
+["Импульс","Мальчик спрыгивает с неподвижной лодки. Что с импульсами?","Сумма была 0 и остаётся 0, поэтому импульс лодки равен импульсу мальчика по модулю и направлен противоположно"],
+["Импульс","Скорость конькобежца после броска предмета (трение о лёд). Как найти?","Из торможения: a = μg, V² = 2as. Потом закон сохранения импульса: mv = MV"],
+["Трение","Сила трения скольжения","F = μN. На горизонтальной поверхности N = mg"],
+["Трение","Что тормозит брусок на шероховатой поверхности? Чему равно ускорение?","Сила трения. a = μg, это не g. Масса сокращается"],
+["Трение","Путь торможения до остановки","s = v²/(2a). Не забыть двойку в знаменателе"],
+["Трение","Тело стоит, F меньше μN. Чему равна сила трения?","Силе трения покоя, она равна приложенной горизонтальной силе. Сначала проверь, сдвинется ли тело"],
+["Трение","Брусок покоится на наклонной плоскости, угол α","F_тр = mg·sin α. Коэффициент трения не нужен"],
+["Трение","Сила F направлена под углом α вверх. Чему равно N?","N = mg − F·sin α. Тянущая сила разгружает опору"],
+["Окружность","Центростремительное ускорение","a = v²/R. Скорость в квадрате, радиус в знаменателе"],
+["Окружность","Равнодействующая при равномерном движении по окружности","F = mv²/R. Если дана линейная скорость, формулу с ω не бери"],
+["Окружность","Период и частота","T = 1/ν. Частота ν = N/t, единица Гц"],
+["Тяготение","Закон всемирного тяготения","F = G·m₁m₂/r². Расстояние в квадрате!"],
+["Тяготение","Ученик притягивает Землю. С какой силой?","С такой же, с какой Земля притягивает его (третий закон Ньютона): F = mg"],
+["Пружина","Закон Гука и груз на пружине","F = kx. Груз висит: mg = kx, x = mg/k"],
+["Пружина","Динамометр, на концах по 100 Н. Что покажет?","100 Н. Показание равно силе на одном конце, силы не складываются"],
+["Единицы","Переводы, которые теряют баллы","1 г = 0,001 кг; 1 см = 0,01 м; 1 л = 0,001 м³; 1 мин = 60 с; 1 т = 1000 кг"],
+["Единицы","Плотность","ρ = m/V, единица кг/м³. Сначала переведи литры в м³ и граммы в кг"],
+["Единицы","Как оформлять ответ","В ответе число и единицы измерения. Проверь, что единицы в СИ"],
+["Кинематика","Пассажир идёт по автобусу. Скорость относительно дороги","Вперёд по ходу: скорости складываются. Назад: вычитаются"],
+["Кинематика","Свободное падение","v = gt, s = gt²/2. Прирост скорости за любую секунду равен g·1 с = 10 м/с"],
+["Кинематика","Путь и перемещение","Если тело вернулось в начальную точку, перемещение 0, а путь не 0"],
+["Кинематика","Лодка и плот: перегнать и отстать на одно расстояние","Время одинаково. В системе отсчёта воды плот неподвижен, а скорость лодки одна"]
+];
+const F=[
+["Динамометр тянут в разные стороны по 100 Н. Он показывает 200 Н.",0,"Показывает 100 Н: силу на одном конце."],
+["Брусок тормозится трением о горизонтальную поверхность с ускорением g.",0,"Ускорение a = μg."],
+["Коробка, сила 80 Н горизонтально, максимум трения покоя 100 Н. Трение равно 80 Н.",1,"Коробка стоит, трение покоя равно приложенной силе."],
+["Расстояние между шарами увеличили в 3 раза. Сила тяготения уменьшилась в 3 раза.",0,"Уменьшилась в 9 раз, расстояние в квадрате."],
+["Линейную скорость увеличили в 2 раза. Центростремительное ускорение выросло в 2 раза.",0,"Выросло в 4 раза: a = v²/R."],
+["Мальчик спрыгнул с неподвижной лодки. Импульс лодки равен по модулю импульсу мальчика.",1,"Суммарный импульс был 0 и остаётся 0."],
+["Тело вернулось в начальную точку. Его перемещение равно нулю.",1,"Перемещение зависит от начала и конца, а не от длины пути."],
+["500 мл = 0,5 м³.",0,"500 мл = 0,5 л = 0,0005 м³."],
+["Лодка перегоняет плот на 10 м и потом отстаёт на 10 м. Времена одинаковы.",1,"В системе отсчёта воды плот неподвижен, а скорость лодки не меняется."],
+["Тело падает без начальной скорости. За третью секунду скорость вырастет на 30 м/с.",0,"Вырастет на 10 м/с, прирост за каждую секунду одинаков."],
+["Груз 200 г на пружине 40 Н/м растягивает её на 5 см.",1,"x = mg/k = 2/40 = 0,05 м."],
+["Автобус едет 10 м/с, пассажир идёт к задней двери со скоростью 1 м/с. Скорость относительно дороги 11 м/с.",0,"Назад по ходу: 10 − 1 = 9 м/с."],
+["Площадь под графиком F(t) равна изменению импульса тела.",1,"F·Δt = Δp."],
+["При равномерном движении по окружности равнодействующая сил равна нулю.",0,"Она равна mv²/R и направлена к центру."],
+["Сила тянет тело вверх под углом. Опорная реакция N при этом уменьшается.",1,"N = mg − F·sin α."],
+["Тормозной путь по горизонтальной шероховатой поверхности зависит от массы бруска.",0,"Масса сокращается: a = μg."],
+["При слипании тел их общая скорость равна сумме скоростей до удара.",0,"Складываются импульсы, а не скорости."],
+["Период вращения равен единице, делённой на частоту.",1,"T = 1/ν."],
+["В 3 мин 120 оборотов. Частота 40 Гц.",0,"3 мин = 180 с, ν = 120/180 ≈ 0,67 Гц."],
+["Масса одного шара выросла в 2 раза, расстояние уменьшилось в 2 раза. Сила выросла в 8 раз.",1,"2 · 4 = 8."]
+];
+const $=id=>document.getElementById(id),app=$("app");
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let mode=1,topic="Все",deck=[],flip=false,known=0,g=null;
+function setMode(m){mode=m;$("t1").classList.toggle("on",m==1);$("t2").classList.toggle("on",m==2);m==1?startCards():startGame()}
+$("t1").onclick=()=>setMode(1);$("t2").onclick=()=>setMode(2);
+function startCards(){deck=sh(C.filter(c=>topic=="Все"||c[0]==topic));flip=false;known=0;drawCards()}
+function drawCards(){
+let h='<div class="chips">'+["Все",...TOP].map(t=>`<button class="chip ${t==topic?"on":""}" data-t="${t}">${t}</button>`).join("")+'</div>';
+if(!deck.length){h+=`<div class="card" style="cursor:default"><div class="big">🎉</div><div class="q">Тема пройдена: ${known} карточек</div></div><div class="row"><button class="btn ac" id="rs">Ещё раз</button></div>`}
+else{const c=deck[0];h+=`<div class="top"><span>Осталось: ${deck.length}</span><span>Знаю: ${known}</span></div><div class="card" id="cd"><div class="tag">${c[0]}${flip?" · ответ":" · вопрос"}</div><div class="${flip?"a":"q"}">${flip?c[2]:c[1]}</div>${flip?"":'<div class="hint">Нажми на карточку, чтобы увидеть ответ</div>'}</div><div class="row"><button class="btn bad" id="ag" ${flip?"":"disabled"}>Повторить</button><button class="btn ok" id="kn" ${flip?"":"disabled"}>Знаю</button></div>`}
+app.innerHTML=h;
+app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{topic=b.dataset.t;startCards()});
+if($("cd"))$("cd").onclick=()=>{flip=!flip;drawCards()};
+if($("ag"))$("ag").onclick=()=>{deck.push(deck.shift());flip=false;drawCards()};
+if($("kn"))$("kn").onclick=()=>{deck.shift();known++;flip=false;drawCards()};
+if($("rs"))$("rs").onclick=startCards}
+function startGame(){g={q:sh(F).slice(0,10),i:0,s:0,st:0,best:0,miss:[],ans:null};drawGame()}
+function drawGame(){
+if(g.i>=g.q.length){app.innerHTML=`<div class="card" style="cursor:default"><div class="tag">Результат</div><div class="big">${g.s} из ${g.q.length}</div><div>Лучшая серия: ${g.best}</div></div>${g.miss.length?'<div class="fb"><b>Повтори:</b><ul>'+g.miss.map(m=>`<li>${m[0]}<br><span style="color:var(--mut)">${m[2]}</span></li>`).join("")+"</ul></div>":'<div class="fb g">Без ошибок!</div>'}<div class="row"><button class="btn ac" id="rs">Играть ещё</button></div>`;$("rs").onclick=startGame;return}
+const f=g.q[g.i];
+let h=`<div class="top"><span>Вопрос ${g.i+1} из ${g.q.length}</span><span>Серия: ${g.st} · Очки: ${g.s}</span></div><div class="card" style="cursor:default"><div class="tag">Это верно?</div><div class="q">${f[0]}</div></div>`;
+if(g.ans===null)h+='<div class="row"><button class="btn bad" id="no">Ошибка</button><button class="btn ok" id="yes">Верно</button></div>';
+else{const r=g.ans==f[1];h+=`<div class="fb ${r?"g":"r"}"><b>${r?"Правильно!":"Не совсем."}</b> ${f[2]}</div><div class="row"><button class="btn ac" id="nx">Дальше</button></div>`}
+app.innerHTML=h;
+const pick=v=>{g.ans=v;if(v==f[1]){g.s++;g.st++;g.best=Math.max(g.best,g.st)}else{g.st=0;g.miss.push(f)}drawGame()};
+if($("yes")){$("yes").onclick=()=>pick(1);$("no").onclick=()=>pick(0)}
+if($("nx"))$("nx").onclick=()=>{g.i++;g.ans=null;drawGame()}}
+startCards();
+</script>
+</body>
+</html>
