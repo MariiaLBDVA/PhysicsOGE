@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Физика: карточки и игра</title>
-<meta name="claude:search" content="Учебная страница по физике для школьников: карточки с формулами и игра «Верно или ошибка». Темы: импульс, трение, движение по окружности, тяготение, пружина, единицы измерения, кинематика. Похоже на приложение с флэшкартами.">
+<meta name="claude:search" content="Учебная страница по физике для школьников: карточки с формулами и две игры: «Верно или ошибка» и «Найди пару». Темы: импульс, трение, движение по окружности, тяготение, пружина, единицы измерения, кинематика. Похоже на приложение с флэшкартами.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f4ee;--surf:#fff;--tx:#1f2430;--mut:#6b7280;--ac:#2f6fed;--ok:#1f9d55;--bad:#d64545;--bd:#e3e0d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -42,7 +42,7 @@ ul{padding-left:20px}
 <body>
 <div class="wrap">
 <h1>Физика: закрепляем темы</h1>
-<div class="tabs"><button class="tab on" id="t1">Карточки</button><button class="tab" id="t2">Игра: верно или ошибка</button></div>
+<div class="tabs"><button class="tab on" id="t1">Карточки</button><button class="tab" id="t2">Верно / ошибка</button><button class="tab" id="t3">Найди пару</button></div>
 <div id="app"></div>
 </div>
 <script>
@@ -126,8 +126,26 @@ const F=[
 const $=id=>document.getElementById(id),app=$("app");
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let mode=1,topic="Все",deck=[],flip=false,known=0,g=null;
-function setMode(m){mode=m;$("t1").classList.toggle("on",m==1);$("t2").classList.toggle("on",m==2);m==1?startCards():startGame()}
-$("t1").onclick=()=>setMode(1);$("t2").onclick=()=>setMode(2);
+function setMode(m){mode=m;clearInterval(P.tm);[1,2,3].forEach(i=>$("t"+i).classList.toggle("on",m==i));m==1?startCards():m==2?startGame():startPairs()}
+$("t1").onclick=()=>setMode(1);$("t2").onclick=()=>setMode(2);$("t3").onclick=()=>setMode(3);
+let P={};
+function startPairs(){
+clearInterval(P.tm);
+const items=sh(C).slice(0,6),ix=items.map((c,i)=>i);
+P={items,left:sh(ix),right:sh(ix),sel:null,done:[],err:0,t0:Date.now(),sec:0,fin:false,flash:null};
+P.tm=setInterval(()=>{if(!P.fin){P.sec=Math.floor((Date.now()-P.t0)/1000);const e=$("tm");if(e)e.textContent=P.sec}},500);
+drawPairs()}
+function drawPairs(){
+if(P.done.length==P.items.length){P.fin=true;clearInterval(P.tm);app.innerHTML=`<div class="card" style="cursor:default"><div class="tag">Готово</div><div class="big">${P.sec} с</div><div>Ошибок: ${P.err}</div></div><div class="row"><button class="btn ac" id="rs">Ещё раунд</button></div>`;$("rs").onclick=startPairs;return}
+const col=(arr,side)=>arr.map(i=>{const d=P.done.includes(i),s=P.sel&&P.sel.side==side&&P.sel.i==i,f=P.flash&&P.flash.side==side&&P.flash.i==i;return `<button class="btn" data-s="${side}" data-i="${i}" ${d?"disabled":""} style="margin-bottom:8px;width:100%;font-size:14px;${d?"background:var(--ok);color:#fff;":""}${s?"border-color:var(--ac);border-width:3px;":""}${f?"background:var(--bad);color:#fff;":""}">${side=="L"?P.items[i][1]:P.items[i][2]}</button>`}).join("");
+app.innerHTML=`<div class="top"><span>Соедини вопрос с формулой</span><span>⏱ <b id="tm">${P.sec}</b> с · Ошибок: ${P.err}</span></div><div style="display:flex;gap:8px"><div style="flex:1">${col(P.left,"L")}</div><div style="flex:1">${col(P.right,"R")}</div></div>`;
+app.querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>pickPair(b.dataset.s,+b.dataset.i))}
+function pickPair(side,i){
+if(P.flash)return;
+if(!P.sel||P.sel.side==side){P.sel={side,i};drawPairs();return}
+const a=P.sel;P.sel=null;
+if(a.i==i){P.done.push(i);drawPairs()}
+else{P.err++;P.flash={side,i};drawPairs();setTimeout(()=>{P.flash=null;if(mode==3)drawPairs()},500)}}
 function startCards(){deck=sh(C.filter(c=>topic=="Все"||c[0]==topic));flip=false;known=0;drawCards()}
 function drawCards(){
 let h='<div class="chips">'+["Все",...TOP].map(t=>`<button class="chip ${t==topic?"on":""}" data-t="${t}">${t}</button>`).join("")+'</div>';
